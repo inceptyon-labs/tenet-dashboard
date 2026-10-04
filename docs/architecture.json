@@ -1,0 +1,408 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Tenet Dashboard Overview",
+    "output": ".archify/architecture-tenet-dashboard-overview-20261003-201347/tenet-dashboard-overview.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "git@github.com:inceptyon-labs/tenet-dashboard.git",
+      "link_mode": "local-only",
+      "revision": "383ee1ae3b69eb53a85b3941f37970fb5c0b3efd"
+    }
+  },
+  "components": [
+    {
+      "id": "skills",
+      "type": "external",
+      "label": "tenet-skills",
+      "sublabel": "Claude Code plugin",
+      "pos": [
+        40,
+        50
+      ],
+      "size": [
+        130,
+        60
+      ],
+      "sources": [
+        {
+          "path": "README.md",
+          "line": 15
+        }
+      ]
+    },
+    {
+      "id": "auth",
+      "type": "security",
+      "label": "Auth guard",
+      "sublabel": "requireAuth",
+      "pos": [
+        310,
+        50
+      ],
+      "size": [
+        130,
+        60
+      ],
+      "tag": "token or cookie",
+      "sources": [
+        {
+          "path": "server/lib/auth.ts",
+          "line": 74,
+          "end_line": 92
+        }
+      ]
+    },
+    {
+      "id": "ingest",
+      "type": "backend",
+      "label": "Report ingest",
+      "sublabel": "POST /api/v1/reports",
+      "pos": [
+        580,
+        50
+      ],
+      "size": [
+        130,
+        60
+      ],
+      "sources": [
+        {
+          "path": "server/routes/reports.ts",
+          "line": 13,
+          "end_line": 23
+        },
+        {
+          "path": "server/routes/reports.ts",
+          "line": 199,
+          "end_line": 206
+        }
+      ]
+    },
+    {
+      "id": "publisher",
+      "type": "backend",
+      "label": "Badge publisher",
+      "sublabel": "optional, 5s timeout",
+      "pos": [
+        850,
+        50
+      ],
+      "size": [
+        130,
+        60
+      ],
+      "sources": [
+        {
+          "path": "server/lib/badges.ts",
+          "line": 18,
+          "end_line": 45
+        }
+      ]
+    },
+    {
+      "id": "worker",
+      "type": "cloud",
+      "label": "Badge Worker",
+      "sublabel": "tenet-badges",
+      "pos": [
+        1120,
+        50
+      ],
+      "size": [
+        130,
+        60
+      ],
+      "sources": [
+        {
+          "path": "badge-worker/src/index.ts",
+          "line": 48,
+          "end_line": 75
+        },
+        {
+          "path": "badge-worker/src/index.ts",
+          "line": 332,
+          "end_line": 340
+        }
+      ]
+    },
+    {
+      "id": "kv",
+      "type": "database",
+      "label": "Workers KV",
+      "sublabel": "TENET_BADGES",
+      "pos": [
+        1390,
+        50
+      ],
+      "size": [
+        130,
+        60
+      ],
+      "sources": [
+        {
+          "path": "badge-worker/wrangler.jsonc",
+          "line": 6,
+          "end_line": 12
+        },
+        {
+          "path": "badge-worker/src/index.ts",
+          "line": 107,
+          "end_line": 108
+        }
+      ]
+    },
+    {
+      "id": "pg",
+      "type": "database",
+      "label": "Postgres",
+      "sublabel": "DATABASE_URL",
+      "pos": [
+        580,
+        190
+      ],
+      "size": [
+        130,
+        60
+      ],
+      "sources": [
+        {
+          "path": "server/db/client.ts",
+          "line": 10,
+          "end_line": 12
+        },
+        {
+          "path": "sql/init.sql",
+          "line": 9
+        }
+      ]
+    },
+    {
+      "id": "readapi",
+      "type": "backend",
+      "label": "Read API",
+      "sublabel": "GET /api/v1/*",
+      "pos": [
+        310,
+        190
+      ],
+      "size": [
+        130,
+        60
+      ],
+      "tag": "no auth on reads",
+      "sources": [
+        {
+          "path": "server/routes/projects.ts",
+          "line": 12
+        },
+        {
+          "path": "server/routes/findings.ts",
+          "line": 11
+        },
+        {
+          "path": "server/routes/trends.ts",
+          "line": 13
+        }
+      ]
+    },
+    {
+      "id": "retention",
+      "type": "backend",
+      "label": "Retention job",
+      "sublabel": "cron 03:00",
+      "pos": [
+        580,
+        330
+      ],
+      "size": [
+        130,
+        60
+      ],
+      "sources": [
+        {
+          "path": "server/jobs/retention.ts",
+          "line": 196,
+          "end_line": 203
+        },
+        {
+          "path": "server/index.ts",
+          "line": 74,
+          "end_line": 75
+        }
+      ]
+    },
+    {
+      "id": "spa",
+      "type": "frontend",
+      "label": "React SPA",
+      "sublabel": "served from client/dist",
+      "pos": [
+        40,
+        190
+      ],
+      "size": [
+        130,
+        60
+      ],
+      "sources": [
+        {
+          "path": "client/src/App.tsx",
+          "line": 139,
+          "end_line": 145
+        },
+        {
+          "path": "server/index.ts",
+          "line": 35,
+          "end_line": 42
+        }
+      ]
+    },
+    {
+      "id": "operator",
+      "type": "external",
+      "label": "Operator",
+      "sublabel": "browser, password login",
+      "pos": [
+        40,
+        330
+      ],
+      "size": [
+        130,
+        60
+      ],
+      "sources": [
+        {
+          "path": "server/routes/auth.ts",
+          "line": 14,
+          "end_line": 29
+        }
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Uranus: docker compose, tenet-dashboard",
+      "wraps": [
+        "auth",
+        "ingest",
+        "publisher",
+        "readapi",
+        "pg",
+        "retention"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "Cloudflare Workers",
+      "wraps": [
+        "worker",
+        "kv"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "skills-post",
+      "from": "skills",
+      "to": "auth",
+      "label": "POST report",
+      "variant": "emphasis"
+    },
+    {
+      "id": "auth-pass",
+      "from": "auth",
+      "to": "ingest",
+      "label": "authorized",
+      "variant": "security"
+    },
+    {
+      "id": "ingest-pg",
+      "from": "ingest",
+      "to": "pg",
+      "label": "write report",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "ingest-badge",
+      "from": "ingest",
+      "to": "publisher",
+      "label": "score",
+      "variant": "dashed"
+    },
+    {
+      "id": "publisher-worker",
+      "from": "publisher",
+      "to": "worker",
+      "label": "PUT badge",
+      "variant": "dashed"
+    },
+    {
+      "id": "worker-kv",
+      "from": "worker",
+      "to": "kv",
+      "label": "put",
+      "variant": "dashed"
+    },
+    {
+      "id": "operator-spa",
+      "from": "operator",
+      "to": "spa",
+      "label": "browse",
+      "fromSide": "top",
+      "toSide": "bottom"
+    },
+    {
+      "id": "spa-read",
+      "from": "spa",
+      "to": "readapi",
+      "label": "GET"
+    },
+    {
+      "id": "read-pg",
+      "from": "readapi",
+      "to": "pg",
+      "label": "query"
+    },
+    {
+      "id": "retention-pg",
+      "from": "retention",
+      "to": "pg",
+      "label": "roll up",
+      "fromSide": "top",
+      "toSide": "bottom"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Primary path",
+      "items": [
+        "tenet-skills POSTs an audit report with the bearer token",
+        "Ingest validates, scores, and stores project, report, dimensions, findings",
+        "Badge score is pushed to the public Worker when configured"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Trust boundaries",
+      "items": [
+        "Writes and /api/v1/admin/* need token or session cookie",
+        "Reads are open by design (LAN-only deploy)",
+        "Badge Worker checks its own write token"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Supporting detail",
+      "items": [
+        "Schema applied from sql/init.sql at startup",
+        "Retention rolls reports into daily snapshots",
+        "Login sets an HMAC-signed session cookie"
+      ]
+    }
+  ]
+}

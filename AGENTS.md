@@ -29,3 +29,16 @@
   UI — the Dockerfile builds it, but local `npm run dev` (API) and
   `npm run dev:client` (Vite) run as two separate processes against
   different ports (`:8787` / `:5173`), with Vite proxying `/api`.
+
+## Architecture diagram
+
+`docs/architecture.json` is the Archify spec for the system overview
+(report ingest path, auth guard, Postgres, retention job, the optional
+Cloudflare badge Worker, trust boundaries, deploy shape), with
+file:line sources pinned to a commit. If a change adds, removes, or rewires a
+top-level component, external service, trust boundary, or the deploy shape,
+update the spec after committing it: re-pin `meta.repository.revision` to
+that commit, fix the affected nodes, edges, and sources, re-render with the
+`archify` skill (`finalize ... --repo-root .`), and commit the spec. Internal
+refactors and shifted line numbers don't need it. Rendered HTML goes in
+`.archify/` (gitignored).

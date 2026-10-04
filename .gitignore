@@ -19,3 +19,6 @@ compose.override.yml
 
 # tenet toolchain scan output (generated, not source config)
 .healthcheck/
+
+# Archify diagram output (local, regenerated on demand)
+.archify/
