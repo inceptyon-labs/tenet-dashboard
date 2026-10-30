@@ -1,5 +1,5 @@
 # Stage 1: Build
-FROM node:20-alpine AS builder
+FROM node:22.23.4-alpine AS builder
 WORKDIR /app
 
 # Install root dependencies
@@ -20,7 +20,7 @@ RUN cd client && npm run build
 RUN npx tsc -p tsconfig.json
 
 # Stage 2: Production
-FROM node:20-alpine AS production
+FROM node:22.23.4-alpine AS production
 WORKDIR /app
 
 RUN addgroup -g 1001 -S appgroup && \

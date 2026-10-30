@@ -17,7 +17,7 @@ Self-hosted application health dashboard that receives audit reports from the [T
 ```
   Claude Code                          Unraid / Docker
   ┌───────────────────┐                ┌──────────────────────────┐
-  │  tenet-skills     │   POST         │  tenet-app (Node 20)     │
+  │  tenet-skills     │   POST         │  tenet-app (Node 22)     │
   │  (audits your     │──────────────▶ │  Fastify + React SPA     │
   │   codebase)       │  /api/v1/      │  :8787                   │
   └───────────────────┘  reports       └───────────┬──────────────┘
@@ -190,7 +190,7 @@ Snapshot the `./data/postgres` directory (Docker) or run `pg_dump` against your 
 
 ## Tech Stack
 
-- **Backend:** Node 20, Fastify 5, Drizzle ORM, Postgres 16+
+- **Backend:** Node 22, Fastify 5, Drizzle ORM, Postgres 16+
 - **Frontend:** React 18, Vite 5, Tailwind CSS 3, Recharts 2
 - **Badges:** Cloudflare Worker + KV
 - **Deploy:** Docker, docker-compose, Cloudflare Tunnel
