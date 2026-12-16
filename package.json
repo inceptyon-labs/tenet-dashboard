@@ -38,5 +38,8 @@
     "drizzle-kit": "^0.31.10",
     "tsx": "^4.15.0",
     "typescript": "^5.5.0"
+  },
+  "overrides": {
+    "shell-quote": "^1.9.0"
   }
 }
