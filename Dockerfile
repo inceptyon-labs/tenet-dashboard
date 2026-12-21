@@ -1,5 +1,5 @@
 # Stage 1: Build
-FROM node:22.23.5-alpine3.25 AS builder
+FROM node:22.24.0-alpine3.25 AS builder
 WORKDIR /app
 
 # Install root dependencies
@@ -20,14 +20,14 @@ RUN cd client && npm run build
 RUN npx tsc -p tsconfig.json
 
 # Stage 2: Runtime dependencies only (no dev tooling such as esbuild, vite, tsx)
-FROM node:22.23.5-alpine3.25 AS deps
+FROM node:22.24.0-alpine3.25 AS deps
 WORKDIR /app
 COPY package.json package-lock.json ./
 COPY client/package.json ./client/
 RUN npm ci --omit=dev --ignore-scripts --workspaces=false --include-workspace-root
 
 # Stage 3: Production
-FROM node:22.23.5-alpine3.25 AS production
+FROM node:22.24.0-alpine3.25 AS production
 WORKDIR /app
 
 # Patch OS packages and drop the base image's bundled npm/corepack/yarn (unused at runtime)
