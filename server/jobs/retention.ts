@@ -1,5 +1,5 @@
 import cron from 'node-cron';
-import { eq, and, sql, lt } from 'drizzle-orm';
+import { eq, and, sql, lt, inArray } from 'drizzle-orm';
 import { db } from '../db/client.js';
 import { reports, dimensions, dailySnapshots, settings } from '../db/schema.js';
 import type { RetentionSummary, RetentionSettings } from '../types.js';
@@ -11,7 +11,7 @@ import type { RetentionSummary, RetentionSettings } from '../types.js';
  * 2. Find reports older than full_retention_days that aren't rolled up
  * 3. Group by (project_id, day), compute daily_snapshot per group
  * 4. Insert/update snapshot rows
- * 5. Mark source reports rolled_up = true
+ * 5. Mark source reports rolled_up = true (same transaction as step 4)
  * 6. DELETE rolled_up reports (cascade removes dimensions + findings)
  * 7. DELETE expired snapshots
  * 8. Log summary
@@ -30,8 +30,12 @@ export async function runRetention(): Promise<RetentionSummary> {
     ? (settingRow[0].value as RetentionSettings)
     : { full_retention_days: 90, snapshot_retention_days: 730 };
 
+  // Align the cutoff to UTC midnight so a (project, day) group is only
+  // eligible once the whole day is past it. Otherwise one day is split across
+  // two runs and the second run overwrites the first run's snapshot.
   const fullCutoff = new Date();
-  fullCutoff.setDate(fullCutoff.getDate() - retentionConfig.full_retention_days);
+  fullCutoff.setUTCDate(fullCutoff.getUTCDate() - retentionConfig.full_retention_days);
+  fullCutoff.setUTCHours(0, 0, 0, 0);
 
   const snapshotCutoff = new Date();
   snapshotCutoff.setDate(snapshotCutoff.getDate() - retentionConfig.snapshot_retention_days);
@@ -90,7 +94,7 @@ export async function runRetention(): Promise<RetentionSummary> {
         counts: dimensions.counts,
       })
       .from(dimensions)
-      .where(sql`${dimensions.reportId} = ANY(${reportIds})`);
+      .where(inArray(dimensions.reportId, reportIds));
 
     // Average dimension scores
     const dimAccum: Record<string, { total: number; count: number }> = {};
@@ -117,49 +121,50 @@ export async function runRetention(): Promise<RetentionSummary> {
       dimensionScores[dimKey] = Math.round(accum.total / accum.count);
     }
 
-    // 4. Insert/update snapshot rows
-    const existingSnapshot = await db
-      .select({ id: dailySnapshots.id })
-      .from(dailySnapshots)
-      .where(
-        and(
-          eq(dailySnapshots.projectId, projectId),
-          eq(dailySnapshots.day, day),
-        ),
-      )
-      .limit(1);
+    // 4-5. Write the snapshot and mark its reports in one transaction, so a
+    // failure can't leave reports marked rolled_up (and deleted in step 6)
+    // without a snapshot covering them.
+    await db.transaction(async (tx) => {
+      const existingSnapshot = await tx
+        .select({ id: dailySnapshots.id })
+        .from(dailySnapshots)
+        .where(
+          and(
+            eq(dailySnapshots.projectId, projectId),
+            eq(dailySnapshots.day, day),
+          ),
+        )
+        .limit(1);
 
-    if (existingSnapshot.length > 0) {
-      await db
-        .update(dailySnapshots)
-        .set({
+      if (existingSnapshot.length > 0) {
+        await tx
+          .update(dailySnapshots)
+          .set({
+            compositeScore: avgComposite,
+            dimensionScores,
+            findingCounts: findingAccum,
+            reportCount: groupReports.length,
+          })
+          .where(eq(dailySnapshots.id, existingSnapshot[0].id));
+      } else {
+        await tx.insert(dailySnapshots).values({
+          projectId,
+          day,
           compositeScore: avgComposite,
           dimensionScores,
           findingCounts: findingAccum,
           reportCount: groupReports.length,
-        })
-        .where(eq(dailySnapshots.id, existingSnapshot[0].id));
-    } else {
-      await db.insert(dailySnapshots).values({
-        projectId,
-        day,
-        compositeScore: avgComposite,
-        dimensionScores,
-        findingCounts: findingAccum,
-        reportCount: groupReports.length,
-      });
-    }
+        });
+      }
 
-    snapshotsCreated++;
-
-    // 5. Mark source reports rolled_up = true
-    for (const report of groupReports) {
-      await db
+      await tx
         .update(reports)
         .set({ rolledUp: true })
-        .where(eq(reports.id, report.id));
-      reportsRolledUp++;
-    }
+        .where(inArray(reports.id, reportIds));
+    });
+
+    snapshotsCreated++;
+    reportsRolledUp += reportIds.length;
   }
 
   // 6. DELETE rolled_up reports (cascade removes dimensions + findings)
