@@ -12,6 +12,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Accepted-risk badge**: findings the audit suppressed (via `tenet-ignore` comments or `[suppressions]` config) now carry `suppressed` / `suppressed_reason`. The finding card shows an "✓ Accepted risk" badge, dims the card, and displays the acceptance reason. New `findings.suppressed` / `findings.suppressed_reason` columns (auto-added via `ALTER TABLE ... IF NOT EXISTS`); ingest also derives the flag from the legacy `Suppressed: <reason>` description convention for back-compatibility.
 - Favicon and touch icons for the dashboard.
 
+### Fixed
+- Nightly retention job failed on every run (`op ANY/ALL (array) requires array on right side`) because the dimension lookup passed a JS array to `= ANY(...)`; it now uses `inArray`. Each day's snapshot write and the marking of its reports now run in one transaction, and the rollup cutoff is aligned to UTC midnight so a day is never split across two runs (the second run used to overwrite the first run's snapshot).
+
 ### Changed
 - Deploy moved off GHCR/GitHub Actions to a host-agnostic `docker-compose.yml` built from source on the target host, with Postgres gated behind a `bundled-db` profile.
 
